@@ -38,9 +38,9 @@ namespace LibDmd
 			BitLength = palette.Length.GetBitLength();
 			Palette = palette;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 		}
 
 		public ColoredFrame(DmdFrame frame, Color color)
@@ -50,9 +50,9 @@ namespace LibDmd
 			BitLength = frame.BitLength;
 			Palette = ColorUtil.GetPalette(new[] { Colors.Black, color }, frame.NumColors);
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 		}
 
 		public ColoredFrame(DmdFrame frame, params Color[] palette)
@@ -62,9 +62,9 @@ namespace LibDmd
 			BitLength = frame.BitLength;
 			Palette = palette;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 		}
 
 		#endregion
@@ -77,9 +77,9 @@ namespace LibDmd
 			BitLength = palette.Length.GetBitLength();
 			Palette = palette;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 			return this;
 		}
 
@@ -87,9 +87,9 @@ namespace LibDmd
 		{
 			Data = data;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 			return this;
 		}
 
@@ -102,9 +102,9 @@ namespace LibDmd
 			Array.Copy(frame.Palette, palette, frame.Palette.Length);
 			Palette = palette;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 		}
 
 		#endregion
@@ -205,10 +205,14 @@ namespace LibDmd
 		/// <returns>This frame, transformed.</returns>
 		public ColoredFrame Transform(RenderGraph renderGraph, IFixedSizeDestination fixedDest, IMultiSizeDestination multiDest)
 		{
+			int rotation = renderGraph.Rotation;
 			var targetDim = GetTargetDimensions(fixedDest, multiDest);
+			if (targetDim == Dimensions.Dynamic) {
+				targetDim = Dimensions;
+			}
 
 			// for dynamic or equal target dimensions, just flip
-			if (targetDim == Dimensions.Dynamic || targetDim == Dimensions) {
+			if (rotation == 0 && targetDim == Dimensions) {
 				return Update(TransformationUtil.Flip(Dimensions, BytesPerPixel, Data, renderGraph.FlipHorizontally, renderGraph.FlipVertically));
 			}
 
@@ -220,7 +224,8 @@ namespace LibDmd
 #if !LIBDMD_CORE
 			// otherwise, convert to grayscale bitmap, transform, convert back.
 			var bmp = ConvertToBitmapWithoutColors();
-			var transformedBmp = TransformationUtil.Transform(bmp, targetDim, renderGraph.Resize, renderGraph.FlipHorizontally, renderGraph.FlipVertically);
+			var transformedBmp = TransformationUtil.Transform(bmp, targetDim, renderGraph.Resize,
+				renderGraph.FlipHorizontally, renderGraph.FlipVertically, rotation);
 			var transformedData = ConvertFromBitmapWithoutColors(transformedBmp);
 
 			Update(targetDim, transformedData);
@@ -326,8 +331,8 @@ namespace LibDmd
 				return true;
 			}
 			return a.Dimensions == b.Dimensions
-			       && PaletteEquals(a.Palette, b.Palette)
-			       && FrameUtil.CompareBuffersFast(a.Data, b.Data);
+				   && PaletteEquals(a.Palette, b.Palette)
+				   && FrameUtil.CompareBuffersFast(a.Data, b.Data);
 		}
 
 		private static bool PaletteEquals(IReadOnlyList<Color> a, IReadOnlyList<Color> b)

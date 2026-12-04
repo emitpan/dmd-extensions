@@ -45,7 +45,7 @@ namespace LibDmd
 	public class RenderGraph : IRenderer
 	{
 		#region Configuration
-		
+
 		/// <summary>
 		/// The render graph's name, mainly for logging purpose.
 		/// </summary>
@@ -95,6 +95,10 @@ namespace LibDmd
 		public bool FlipHorizontally { get; set; }
 
 		/// <summary>
+		/// Degrees to rotate the image (0, 90, 180 or 270)
+		/// </summary>
+		public int Rotation { get; set; }
+		/// <summary>
 		/// How the image is resized for destinations with fixed width.
 		/// </summary>
 		public ResizeMode Resize { get; set; } = ResizeMode.Stretch;
@@ -135,7 +139,7 @@ namespace LibDmd
 
 		#region Members
 
-		private Color[] _gray2Colors; 
+		private Color[] _gray2Colors;
 		private Color[] _gray4Colors;
 		private Color[] _gray6Colors;
 		private Color[] _gray8Colors;
@@ -147,7 +151,7 @@ namespace LibDmd
 		private IDisposable _idleRenderer;
 		private IDisposable _activeRenderer;
 		private RenderGraph _idleRenderGraph;
-		
+
 		private readonly CompositeDisposable _activeSources = new CompositeDisposable();
 		private readonly bool _runOnMainThread;
 		private readonly UndisposedReferences _refs;
@@ -205,7 +209,7 @@ namespace LibDmd
 		{
 			return StartRendering(null, onError);
 		}
-		
+
 		/// <summary>
 		/// Sets the color with which a grayscale source is rendered on the RGB display.
 		/// </summary>
@@ -283,7 +287,7 @@ namespace LibDmd
 				source.Dispose();
 			}
 		}
-		
+
 		#endregion
 
 		#region Graph Connections
@@ -380,7 +384,7 @@ namespace LibDmd
 							if (destColoredGray2 != null && !Converter.IsConnected(dest, FrameFormat.ColoredGray2, FrameFormat.ColoredGray2)) {
 								Connect(sourceConverterColoredGray2, destColoredGray2, FrameFormat.ColoredGray2, FrameFormat.ColoredGray2);
 
-							// try to convert to rgb
+								// try to convert to rgb
 							} else if (destRgb565 != null && !Converter.IsConnected(dest, FrameFormat.ColoredGray2, FrameFormat.Rgb565)) {
 								Logger.Warn("    -- Destination doesn't support colored 2-bit frames from converter, converting to RGB565 source.");
 								Connect(sourceConverterColoredGray2, destRgb565, FrameFormat.ColoredGray2, FrameFormat.Rgb565);
@@ -404,7 +408,7 @@ namespace LibDmd
 							if (destColoredGray4 != null && !Converter.IsConnected(dest, FrameFormat.ColoredGray4,FrameFormat.ColoredGray4)) {
 								Connect(sourceConverterColoredGray4, destColoredGray4, FrameFormat.ColoredGray4, FrameFormat.ColoredGray4);
 
-							// try to convert to rgb
+								// try to convert to rgb
 							} else if (destRgb565 != null && !Converter.IsConnected(dest, FrameFormat.ColoredGray4, FrameFormat.Rgb565)) {
 								Logger.Warn("    -- Destination doesn't support colored 4-bit frames from converter, converting to RGB565 source.");
 								Connect(sourceConverterColoredGray4, destRgb565, FrameFormat.ColoredGray4, FrameFormat.Rgb565);
@@ -427,7 +431,7 @@ namespace LibDmd
 							if (destRgb565 != null && !Converter.IsConnected(dest, FrameFormat.Rgb565,FrameFormat.Rgb565)) {
 								Connect(sourceConverterRgb565, destRgb565, FrameFormat.Rgb565, FrameFormat.Rgb565);
 
-							// otherwise, convert to rgb24
+								// otherwise, convert to rgb24
 							} else if (destRgb24 != null && !Converter.IsConnected(dest, FrameFormat.Rgb565,FrameFormat.Rgb24)) {
 								Logger.Warn("    -- Destination doesn't support RGB565 frames from converter, converting to RGB24 source.");
 								Connect(sourceConverterRgb565, destRgb24, FrameFormat.Rgb565, FrameFormat.Rgb24);
@@ -446,7 +450,7 @@ namespace LibDmd
 							if (destColoredGray6 != null && !Converter.IsConnected(dest, FrameFormat.ColoredGray6, FrameFormat.ColoredGray6)) {
 								Connect(sourceConverterColoredGray6, destColoredGray6, FrameFormat.ColoredGray6, FrameFormat.ColoredGray6);
 
-							// otherwise, convert to rgb24
+								// otherwise, convert to rgb24
 							} else if (destRgb24 != null && !Converter.IsConnected(dest, FrameFormat.ColoredGray6, FrameFormat.Rgb24)) {
 								Logger.Warn("    -- Destination doesn't support colored 6-bit frames from converter, converting to RGB source.");
 								Connect(sourceConverterColoredGray6, destRgb24, FrameFormat.ColoredGray6, FrameFormat.Rgb24);
@@ -791,7 +795,7 @@ namespace LibDmd
 			_activeRenderer = new RenderDisposable(_refs, _activeSources);
 			return _activeRenderer;
 		}
-		
+
 		#endregion
 
 		#region Pipeline Setup
@@ -1501,7 +1505,7 @@ namespace LibDmd
 									.Transform(this, destFixedSize, destMultiSize),
 								destColoredGray4.RenderColoredGray4);
 							break;
-						
+
 						// colored gray4 -> colored gray6
 						case FrameFormat.ColoredGray6:
 							throw new IncompatibleGraphException("Cannot convert from colored gray4 to colored gray6 (use rgb24 instead of down-coloring).");
@@ -1627,7 +1631,7 @@ namespace LibDmd
 								f=> f,
 								destAlphaNumeric.RenderAlphaNumeric);
 							break;
-						
+
 						default:
 							throw new ArgumentOutOfRangeException(nameof(to), to, null);
 					}
@@ -1636,7 +1640,7 @@ namespace LibDmd
 					throw new ArgumentOutOfRangeException();
 			}
 		}
-		
+
 		#endregion
 
 		#region Utils
@@ -1750,7 +1754,8 @@ namespace LibDmd
 					Destinations = Destinations,
 					Resize = Resize,
 					FlipHorizontally = FlipHorizontally,
-					FlipVertically = FlipVertically
+					FlipVertically = FlipVertically,
+					Rotation = Rotation,
 				};
 				_idleRenderer = _idleRenderGraph.StartRendering();
 
@@ -1822,7 +1827,7 @@ namespace LibDmd
 		{
 			AssertCompatibility(src, castedSource, dest, castedDest, from.ToString(), to.ToString());
 		}
-		
+
 		#endregion
 	}
 
@@ -1994,7 +1999,7 @@ namespace LibDmd
 		{
 		}
 	}
-	
+
 	/// <summary>
 	/// Thrown when trying to connect a source to a destination that are incompatible.
 	/// </summary>
@@ -2014,6 +2019,6 @@ namespace LibDmd
 		{
 		}
 	}
-	
+
 	#endregion
 }

@@ -514,6 +514,7 @@ namespace LibDmd.DmdDevice
 		/// </summary>
 		private void SetupGraphs()
 		{
+			int rotation = int.Parse(_config.VirtualDmd.Rotation);
 			_graphs.Dispose();
 
 			ReportingTags.Clear();
@@ -749,6 +750,7 @@ namespace LibDmd.DmdDevice
 						Resize = _config.Global.Resize,
 						FlipHorizontally = _config.Global.FlipHorizontally,
 						FlipVertically = _config.Global.FlipVertically,
+						Rotation = rotation,
 						ScalerMode = _config.Global.ScalerMode
 					});
 					ReportingTags.Add("Color:Gray2");
@@ -763,6 +765,7 @@ namespace LibDmd.DmdDevice
 						Resize = _config.Global.Resize,
 						FlipHorizontally = _config.Global.FlipHorizontally,
 						FlipVertically = _config.Global.FlipVertically,
+						Rotation = rotation,
 						ScalerMode = _config.Global.ScalerMode
 					});
 					ReportingTags.Add("Color:Gray4");
@@ -777,6 +780,7 @@ namespace LibDmd.DmdDevice
 						Resize = _config.Global.Resize,
 						FlipHorizontally = _config.Global.FlipHorizontally,
 						FlipVertically = _config.Global.FlipVertically,
+						Rotation = rotation,
 						ScalerMode = _config.Global.ScalerMode,
 					});
 					ReportingTags.Add("Color:Alphanumeric");
@@ -793,6 +797,7 @@ namespace LibDmd.DmdDevice
 							Resize = _config.Global.Resize,
 							FlipHorizontally = _config.Global.FlipHorizontally,
 							FlipVertically = _config.Global.FlipVertically,
+							Rotation = rotation,
 							ScalerMode = _config.Global.ScalerMode
 						});
 
@@ -803,6 +808,7 @@ namespace LibDmd.DmdDevice
 							Resize = _config.Global.Resize,
 							FlipHorizontally = _config.Global.FlipHorizontally,
 							FlipVertically = _config.Global.FlipVertically,
+							Rotation = rotation,
 							ScalerMode = _config.Global.ScalerMode
 						});
 
@@ -813,6 +819,7 @@ namespace LibDmd.DmdDevice
 							Resize = _config.Global.Resize,
 							FlipHorizontally = _config.Global.FlipHorizontally,
 							FlipVertically = _config.Global.FlipVertically,
+							Rotation = rotation,
 							ScalerMode = _config.Global.ScalerMode
 						});
 					}
@@ -839,6 +846,7 @@ namespace LibDmd.DmdDevice
 					Resize = _config.Global.Resize,
 					FlipHorizontally = _config.Global.FlipHorizontally,
 					FlipVertically = _config.Global.FlipVertically,
+					Rotation = rotation,
 					ScalerMode = _config.Global.ScalerMode
 				});
 
@@ -849,6 +857,7 @@ namespace LibDmd.DmdDevice
 					Resize = _config.Global.Resize,
 					FlipHorizontally = _config.Global.FlipHorizontally,
 					FlipVertically = _config.Global.FlipVertically,
+					Rotation = rotation,
 					ScalerMode = _config.Global.ScalerMode
 				});
 
@@ -859,6 +868,7 @@ namespace LibDmd.DmdDevice
 					Resize = _config.Global.Resize,
 					FlipHorizontally = _config.Global.FlipHorizontally,
 					FlipVertically = _config.Global.FlipVertically,
+					Rotation = rotation,
 					ScalerMode = _config.Global.ScalerMode
 				});
 			}
@@ -871,6 +881,7 @@ namespace LibDmd.DmdDevice
 				Resize = _config.Global.Resize,
 				FlipHorizontally = _config.Global.FlipHorizontally,
 				FlipVertically = _config.Global.FlipVertically,
+				Rotation = rotation,
 				ScalerMode = _config.Global.ScalerMode
 			});
 
@@ -882,6 +893,7 @@ namespace LibDmd.DmdDevice
 				Resize = _config.Global.Resize,
 				FlipHorizontally = _config.Global.FlipHorizontally,
 				FlipVertically = _config.Global.FlipVertically,
+				Rotation = rotation,
 				ScalerMode = _config.Global.ScalerMode
 			});
 

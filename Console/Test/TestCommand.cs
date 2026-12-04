@@ -31,6 +31,8 @@ namespace DmdExt.Test
 			var renderers = GetRenderers(_config, reportingTags);
 			var refs = new UndisposedReferences();
 
+			int rotation = int.Parse(_config.VirtualDmd.Rotation);
+
 			// retrieve image
 			var bmp = new BitmapImage();
 			bmp.BeginInit();
@@ -51,7 +53,8 @@ namespace DmdExt.Test
 					Destinations = renderers,
 					Resize = _config.Global.Resize,
 					FlipHorizontally = _config.Global.FlipHorizontally,
-					FlipVertically = _config.Global.FlipVertically
+					FlipVertically = _config.Global.FlipVertically,
+					Rotation = rotation
 				};
 
 			} else {
@@ -88,7 +91,8 @@ namespace DmdExt.Test
 					Destinations = renderers,
 					Resize = _config.Global.Resize,
 					FlipHorizontally = _config.Global.FlipHorizontally,
-					FlipVertically = _config.Global.FlipVertically
+					FlipVertically = _config.Global.FlipVertically,
+					Rotation = rotation
 				};
 			}
 

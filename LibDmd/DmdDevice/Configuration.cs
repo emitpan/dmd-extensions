@@ -367,6 +367,7 @@ namespace LibDmd.DmdDevice
 		public double Top => GetDouble("top", 0);
 		public double Width => GetDouble("width", 1024);
 		public double Height => GetDouble("height", 256);
+		public string Rotation => GetString("rotation", "0");
 		public ScalerMode ScalingMode => GetEnum("scalermode", ScalerMode.Scale2x);
 
 		private readonly Dictionary<string, DmdStyle> _styles = new Dictionary<string, DmdStyle>();
@@ -382,6 +383,11 @@ namespace LibDmd.DmdDevice
 
 		public VirtualDmdConfig(IniData data, Configuration parent) : base(data, parent)
 		{
+			var validNumber = int.TryParse(Rotation, out int rotation);
+			if (!validNumber || (rotation != 0 && rotation != 90 && rotation != 180 && rotation != 270)) {
+				throw new ArgumentException("DmdDevice.ini: rotation must be 0, 90, 180, or 270.");
+			}
+
 			if (data[Name] == null)
 			{
 				return;

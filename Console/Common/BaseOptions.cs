@@ -26,6 +26,9 @@ namespace DmdExt.Common
 		[OptionArray("virtual-position", HelpText = "Position and size of virtual DMD. Four values: <Left> <Top> <Width> [<Height>]. Height is optional and can be used for custom aspect ratio. Default: \"0 0 1024\".")]
 		public int[] VirtualDmdPosition { get; set; } = { 0, 0, 1024 };
 
+		[Option("virtual-rotation", HelpText = "Rotation of virtual DMD (0, 90, 180, 270).  Default: 0.")]
+		public string VirtualDmdRotation { get; set; } = "0";
+
 		[Option("virtual-dot-size", HelpText = "Scale the dot size of the virtual DMD. Default: 1")]
 		public double VirtualDmdDotSize { get; set; } = 0.92;
 
@@ -129,7 +132,7 @@ namespace DmdExt.Common
 
 		[Option("colorize", HelpText = "Enable frame-by-frame colorization. Default: false")]
 		public bool Colorize { get; set; } = false;
-		
+
 		[Option("plugin", HelpText = "Path to plugin DLL for frame-by-frame colorization.")]
 		public string Plugin { get; set; } = null;
 
@@ -211,6 +214,11 @@ namespace DmdExt.Common
 
 			if (VirtualDmdPosition.Length != 3 && VirtualDmdPosition.Length != 4) {
 				throw new InvalidOptionException("Argument --virtual-position must have three or four values: \"<Left> <Top> <Width> [<Height>]\".");
+			}
+
+			var validNumber = int.TryParse(VirtualDmdRotation, out int rotation);
+			if (!validNumber || (rotation != 0 && rotation != 90 && rotation != 180 && rotation != 270)) {
+				throw new InvalidOptionException("Argument --virtual-rotation must be 0, 90, 180, or 270.");
 			}
 
 			if (VirtualDmdDotSize <= 0 || VirtualDmdDotSize > 2) {
@@ -305,10 +313,10 @@ namespace DmdExt.Common
 		public double Left => _options.VirtualDmdPosition[0];
 		public double Top => _options.VirtualDmdPosition[1];
 		public double Width => _options.VirtualDmdPosition[2];
-
 		public double Height => _options.VirtualDmdPosition.Length == 4
 			? _options.VirtualDmdPosition[3]
-			: (int) ((double)_options.VirtualDmdPosition[2] / 4);
+			: (int)((double)_options.VirtualDmdPosition[2] / 4);
+		public string Rotation => _options.VirtualDmdRotation;
 
 		public bool HasGameOverride(string key)
 		{
@@ -344,7 +352,7 @@ namespace DmdExt.Common
 		}
 
 		public bool Enabled => _options.Destination == BaseOptions.DestinationType.Auto ||
-		                       _options.Destination == BaseOptions.DestinationType.PinDMDv1;
+							   _options.Destination == BaseOptions.DestinationType.PinDMDv1;
 	}
 
 	internal class PinDmd2Options : IPinDmd2Config
@@ -357,7 +365,7 @@ namespace DmdExt.Common
 		}
 
 		public bool Enabled => _options.Destination == BaseOptions.DestinationType.Auto ||
-		                       _options.Destination == BaseOptions.DestinationType.PinDMDv2;
+							   _options.Destination == BaseOptions.DestinationType.PinDMDv2;
 	}
 
 	internal class PinDmd3Options : IPinDmd3Config
@@ -450,11 +458,11 @@ namespace DmdExt.Common
 		}
 
 		public bool Enabled => _options.Destination == BaseOptions.DestinationType.Auto ||
-		                       _options.Destination == BaseOptions.DestinationType.PIN2DMD;
+							   _options.Destination == BaseOptions.DestinationType.PIN2DMD;
 
 		public int Delay => _options.OutputDelay;
 	}
-	
+
 	internal class PixelcadeOptions : IPixelcadeConfig
 	{
 		private readonly BaseOptions _options;
@@ -465,7 +473,7 @@ namespace DmdExt.Common
 		}
 
 		public bool Enabled => _options.Destination == BaseOptions.DestinationType.Auto ||
-		                       _options.Destination == BaseOptions.DestinationType.PIXELCADE;
+							   _options.Destination == BaseOptions.DestinationType.PIXELCADE;
 		public string Port => _options.Port;
 		public ColorMatrix ColorMatrix => _options.ColorMatrix;
 	}
@@ -506,7 +514,7 @@ namespace DmdExt.Common
 		public bool Enabled => false;
 		public int Port => 0;
 	}
-	
+
 	internal class NetworkOptions : INetworkConfig
 	{
 		private readonly BaseOptions _options;

@@ -41,6 +41,8 @@ namespace DmdExt.Mirror
 
 		private RenderGraph CreateGraph(ISource source, string name, HashSet<string> reportingTags)
 		{
+			int rotation = int.Parse(_config.VirtualDmd.Rotation);
+
 			if (_renderers == null) {
 				_renderers = GetRenderers(_config, reportingTags);
 			}
@@ -51,6 +53,7 @@ namespace DmdExt.Mirror
 				Resize = _config.Global.Resize,
 				FlipHorizontally = _config.Global.FlipHorizontally,
 				FlipVertically = _config.Global.FlipVertically,
+				Rotation = rotation,
 				IdleAfter = _options.IdleAfter,
 				IdlePlay = _options.IdlePlay
 			};
@@ -88,38 +91,38 @@ namespace DmdExt.Mirror
 			switch (_options.Source) {
 
 				case SourceType.PinballFX2: {
-					reportingTags.Add("In:PinballFX2");
-					Analytics.Instance.SetSource("Pinball FX2");
-					graphs.Add(CreateGraph(new PinballFX2Grabber { FramesPerSecond = _options.FramesPerSecond }, "Pinball FX2 Render Graph", reportingTags));
-					break;
-				}
+						reportingTags.Add("In:PinballFX2");
+						Analytics.Instance.SetSource("Pinball FX2");
+						graphs.Add(CreateGraph(new PinballFX2Grabber { FramesPerSecond = _options.FramesPerSecond }, "Pinball FX2 Render Graph", reportingTags));
+						break;
+					}
 
 				case SourceType.PinballFX3: {
-					if (_options.Fx3GrabScreen) {
-						reportingTags.Add("In:PinballFX3Legacy");
-						Analytics.Instance.SetSource("Pinball FX3 (legacy)");
-						graphs.Add(CreateGraph(new PinballFX3Grabber { FramesPerSecond = _options.FramesPerSecond }, "Pinball FX3 (legacy) Render Graph", reportingTags));
-					} else {
-						reportingTags.Add("In:PinballFX3"); // analytics done when game name is known
-						graphs.Add(CreateGraph(new PinballFX3MemoryGrabber { FramesPerSecond = _options.FramesPerSecond }, "Pinball FX3 Render Graph", reportingTags));
+						if (_options.Fx3GrabScreen) {
+							reportingTags.Add("In:PinballFX3Legacy");
+							Analytics.Instance.SetSource("Pinball FX3 (legacy)");
+							graphs.Add(CreateGraph(new PinballFX3Grabber { FramesPerSecond = _options.FramesPerSecond }, "Pinball FX3 (legacy) Render Graph", reportingTags));
+						} else {
+							reportingTags.Add("In:PinballFX3"); // analytics done when game name is known
+							graphs.Add(CreateGraph(new PinballFX3MemoryGrabber { FramesPerSecond = _options.FramesPerSecond }, "Pinball FX3 Render Graph", reportingTags));
+						}
+						break;
 					}
-					break;
-				}
 
 				case SourceType.PinballArcade: {
-					reportingTags.Add("In:PinballArcade"); // analytics done when game name is known
-					var tpaGrabber = new TPAGrabber { FramesPerSecond = _options.FramesPerSecond };
-					graphs.Add(CreateGraph(tpaGrabber.Gray2Source, "Pinball Arcade (2-bit) Render Graph", reportingTags));
-					graphs.Add(CreateGraph(tpaGrabber.Gray4Source, "Pinball Arcade (4-bit) Render Graph", reportingTags));
-					break;
-				}
+						reportingTags.Add("In:PinballArcade"); // analytics done when game name is known
+						var tpaGrabber = new TPAGrabber { FramesPerSecond = _options.FramesPerSecond };
+						graphs.Add(CreateGraph(tpaGrabber.Gray2Source, "Pinball Arcade (2-bit) Render Graph", reportingTags));
+						graphs.Add(CreateGraph(tpaGrabber.Gray4Source, "Pinball Arcade (4-bit) Render Graph", reportingTags));
+						break;
+					}
 
 				case SourceType.ProPinball: {
-					reportingTags.Add("In:ProPinball");
-					Analytics.Instance.SetSource("Pro Pinball", "Timeshock");
-					graphs.Add(CreateGraph(new ProPinballSlave(_options.ProPinballArgs), "Pro Pinball Render Graph", reportingTags));
-					break;
-				}
+						reportingTags.Add("In:ProPinball");
+						Analytics.Instance.SetSource("Pro Pinball", "Timeshock");
+						graphs.Add(CreateGraph(new ProPinballSlave(_options.ProPinballArgs), "Pro Pinball Render Graph", reportingTags));
+						break;
+					}
 
 				case SourceType.Screen:
 					var grabber = new ScreenGrabber {
@@ -166,7 +169,7 @@ namespace DmdExt.Mirror
 						_colorizationLoader = new ColorizationLoader();
 						graphs.ClearColor();
 					}
-					
+
 					var converter = new SwitchingConverter();
 					graph.Converter = converter;
 
@@ -180,7 +183,7 @@ namespace DmdExt.Mirror
 						});
 					}
 				}
-				
+
 				// analytics
 				var g = graphs.Graphs.FirstOrDefault();
 				if (g != null) {
@@ -189,13 +192,13 @@ namespace DmdExt.Mirror
 							Analytics.Instance.SetSource(g.Source.Name, name);
 							Analytics.Instance.StartGame();
 						}));
-						
+
 					} else {
 						Analytics.Instance.SetSource(g.Source.Name);
 						Analytics.Instance.StartGame(); // send now, since we won't get a game name
 					}
 				}
-				
+
 			} else {
 
 				// When not colorizing, subscribe to DMD color changes to inform the graph.
@@ -207,7 +210,7 @@ namespace DmdExt.Mirror
 				if (colorSub != null) {
 					_subscriptions.Add(colorSub);
 				}
-				
+
 				// print game names & analytics
 				var graph = graphs.Graphs.FirstOrDefault();
 				if (graph != null) {

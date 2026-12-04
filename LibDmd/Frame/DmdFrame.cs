@@ -100,9 +100,9 @@ namespace LibDmd.Frame
 
 		public DmdFrame(Dimensions dim, int bitLength)
 		{
-			#if DEBUG
+#if DEBUG
 			FrameId = FrameCount++;
-			#endif
+#endif
 			Dimensions = dim;
 			BitLength = bitLength;
 			Data = new byte[dim.Surface * BytesPerPixel];
@@ -110,32 +110,32 @@ namespace LibDmd.Frame
 
 		public DmdFrame(Dimensions dim, byte[] data, int bitLength)
 		{
-			#if DEBUG
+#if DEBUG
 			FrameId = FrameCount++;
-			#endif
+#endif
 
 			Dimensions = dim;
 			Data = data;
 			BitLength = bitLength;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 		}
 
 		public DmdFrame(int width, int height, byte[] data, int bitLength)
 		{
-			#if DEBUG
+#if DEBUG
 			FrameId = FrameCount++;
-			#endif
+#endif
 
 			Dimensions = new Dimensions(width, height);
 			Data = data;
 			BitLength = bitLength;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 		}
 
 		#endregion
@@ -159,9 +159,9 @@ namespace LibDmd.Frame
 			BitLength = frame.BitLength;
 			IsIdentifyFrame = frame.IsIdentifyFrame;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 			return this;
 		}
 
@@ -171,9 +171,9 @@ namespace LibDmd.Frame
 			BitLength = bitLength;
 			IsIdentifyFrame = false;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 			return this;
 		}
 
@@ -184,9 +184,9 @@ namespace LibDmd.Frame
 			BitLength = bitLength;
 			IsIdentifyFrame = isIdentifyFrame;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 			return this;
 		}
 
@@ -196,9 +196,9 @@ namespace LibDmd.Frame
 			Data = data;
 			IsIdentifyFrame = false;
 
-			#if DEBUG
+#if DEBUG
 			AssertData();
-			#endif
+#endif
 			return this;
 		}
 
@@ -340,11 +340,11 @@ namespace LibDmd.Frame
 		{
 			using (Profiler.Start("DmdFrame.ConvertRgbToBmp")) {
 
-				#if DEBUG
+#if DEBUG
 				if (!IsRgb24 && !IsRgb565) {
 					throw new ArgumentException("Cannot convert from gray to bitmap. Convert to RGB24 or RGB565 first.");
 				}
-				#endif
+#endif
 				return IsRgb24
 					? new BmpFrame(ImageUtil.ConvertFromRgb24(Dimensions, Data))
 					: new BmpFrame(ImageUtil.ConvertFromRgb565(Dimensions, Data));
@@ -400,9 +400,9 @@ namespace LibDmd.Frame
 				Data = ColorUtil.ColorizeRgb(Dimensions, Data, palette, bytesPerPixel);
 				BitLength = bytesPerPixel * 8;
 
-				#if DEBUG
+#if DEBUG
 				AssertData();
-				#endif
+#endif
 
 				return this;
 			}
@@ -420,9 +420,9 @@ namespace LibDmd.Frame
 				Data = ColorUtil.ConvertRgb565ToRgb24(Dimensions, Data);
 				BitLength = 24;
 
-				#if DEBUG
+#if DEBUG
 				AssertData();
-				#endif
+#endif
 
 				return this;
 			}
@@ -453,9 +453,9 @@ namespace LibDmd.Frame
 				Data = ColorUtil.ConvertRgb24ToRgb565(Dimensions, Data);
 				BitLength = 16;
 
-				#if DEBUG
+#if DEBUG
 				AssertData();
-				#endif
+#endif
 
 				return this;
 			}
@@ -483,15 +483,20 @@ namespace LibDmd.Frame
 
 				var bytesPerPixel = BytesPerPixel;
 				var targetDim = GetTargetDimensions(fixedDest, multiDest);
-				if (targetDim == Dimensions.Dynamic || Dimensions == targetDim) {
+				int rotation = renderGraph.Rotation;
+
+				if (targetDim == Dimensions.Dynamic) {
+					targetDim = Dimensions;
+				}
+
+				if (rotation == 0 && Dimensions == targetDim) {
 					// just flip
 					Data = TransformationUtil.Flip(Dimensions, bytesPerPixel, Data, renderGraph.FlipHorizontally, renderGraph.FlipVertically);
 					return this;
 				}
 
-				// perf: if no flipping these cases can easily done on the byte array directly
-				if (!renderGraph.FlipHorizontally && !renderGraph.FlipVertically) {
-
+					// perf: if no flipping these cases can easily done on the byte array directly
+				if (rotation == 0 && !renderGraph.FlipHorizontally && !renderGraph.FlipVertically) {
 					// copy whole block if only vertical padding
 					if (Dimensions.Width == targetDim.Width && Dimensions.Height < targetDim.Height) {
 						return Update(targetDim, CenterVertically(targetDim, Data, bytesPerPixel), BitLength);
@@ -502,14 +507,17 @@ namespace LibDmd.Frame
 						return Update(targetDim, CenterFrame(targetDim, Data, bytesPerPixel), BitLength);
 					}
 				}
-
 #if !LIBDMD_CORE
 				// otherwise, convert to bitmap, resize, convert back.
 				var bmp = ImageUtil.ConvertFrom(BitLength, Dimensions, Data, 0, 1, 1);
-				var transformedBmp = TransformationUtil.Transform(bmp, targetDim, renderGraph.Resize, renderGraph.FlipHorizontally, renderGraph.FlipVertically);
+				var transformedBmp = TransformationUtil.Transform(bmp, targetDim, renderGraph.Resize, 
+					renderGraph.FlipHorizontally, renderGraph.FlipVertically, rotation);
 				var transformedFrame = ImageUtil.ConvertTo(BitLength, transformedBmp);
+				// The rotation can change width and height
+				var transformedDim =
+					new Dimensions(transformedBmp.PixelWidth, transformedBmp.PixelHeight);
 
-				return Update(targetDim, transformedFrame, BitLength);
+				return Update(transformedDim, transformedFrame, BitLength);
 #else
 				// Cross-platform core: bitmap-based arbitrary resize isn't ported yet. Center/pad
 				// is handled above; for a genuine down-scale, return unchanged (matched sizes are
@@ -522,15 +530,12 @@ namespace LibDmd.Frame
 		public DmdFrame TransformRgb24(RenderGraph renderGraph, IFixedSizeDestination fixedDest, IMultiSizeDestination multiDest)
 		{
 			using (Profiler.Start("DmdFrame.TransformRgb24")) {
+				int rotation = renderGraph.Rotation;
+				var targetDim = fixedDest == null ? Dimensions : fixedDest.FixedSize;
 
 				// todo merge with TransformGray
 				// do anything at all?
-				if (fixedDest == null && !renderGraph.FlipHorizontally && !renderGraph.FlipVertically) {
-					return this;
-				}
-
-				// just flip?
-				if (fixedDest == null || fixedDest.FixedSize == Dimensions) {
+				if (rotation == 0 && targetDim == Dimensions) {
 					Data = TransformationUtil.Flip(Dimensions, 3, Data, renderGraph.FlipHorizontally, renderGraph.FlipVertically);
 					return this;
 				}
@@ -538,7 +543,8 @@ namespace LibDmd.Frame
 #if !LIBDMD_CORE
 				// resize
 				var bmp = ImageUtil.ConvertFromRgb24(Dimensions, Data);
-				var transformedBmp = TransformationUtil.Transform(bmp, fixedDest.FixedSize, renderGraph.Resize, renderGraph.FlipHorizontally, renderGraph.FlipVertically);
+				var transformedBmp = TransformationUtil.Transform(bmp, fixedDest.FixedSize, renderGraph.Resize,
+					renderGraph.FlipHorizontally, renderGraph.FlipVertically, rotation);
 				var transformedFrame = ImageUtil.ConvertToRgb24(transformedBmp);
 				return FrameBufferPool.Create(fixedDest.FixedSize, transformedFrame, 24);
 #else
@@ -550,25 +556,32 @@ namespace LibDmd.Frame
 
 		public DmdFrame TransformRgb565(RenderGraph renderGraph, IFixedSizeDestination fixedDest, IMultiSizeDestination multiDest)
 		{
-			using (Profiler.Start("DmdFrame.TransformRgb24")) {
+			using (Profiler.Start("DmdFrame.TransformRgb565")) {
+				var targetDim = GetTargetDimensions(fixedDest, multiDest);
+				var rotation = renderGraph.Rotation;
 
-				// do anything at all?
-				if (fixedDest == null && !renderGraph.FlipHorizontally && !renderGraph.FlipVertically) {
-					return this;
+				if (targetDim == Dimensions.Dynamic) {
+					targetDim = Dimensions;
 				}
 
-				// just flip?
-				if (fixedDest == null || fixedDest.FixedSize == Dimensions) {
+				if (rotation == 0 && targetDim == Dimensions) {
+					// just flip?
 					Data = TransformationUtil.Flip(Dimensions, 2, Data, renderGraph.FlipHorizontally, renderGraph.FlipVertically);
+					// do nothing
 					return this;
 				}
 
 #if !LIBDMD_CORE
 				// resize
 				var bmp = ImageUtil.ConvertFromRgb565(Dimensions, Data);
-				var transformedBmp = TransformationUtil.Transform(bmp, fixedDest.FixedSize, renderGraph.Resize, renderGraph.FlipHorizontally, renderGraph.FlipVertically);
+				var transformedBmp = TransformationUtil.Transform(bmp, targetDim, renderGraph.Resize, renderGraph.FlipHorizontally,
+					renderGraph.FlipVertically, rotation);
+
+				// The rotation can change(swap) width and height
+				var transformedDim =
+					new Dimensions(transformedBmp.PixelWidth, transformedBmp.PixelHeight);
 				var transformedFrame = ImageUtil.ConvertToRgb565(transformedBmp);
-				return FrameBufferPool.Create(fixedDest.FixedSize, transformedFrame, 16);
+				return FrameBufferPool.Create(transformedDim, transformedFrame, 16);
 #else
 				// Cross-platform core: bitmap-based resize isn't ported yet (matched sizes expected).
 				return this;
@@ -763,9 +776,9 @@ namespace LibDmd.Frame
 			public DmdFrame Get()
 			{
 				var f = _objects.TryTake(out DmdFrame item) ? item : new DmdFrame();
-				#if DEBUG
+#if DEBUG
 				f.FrameId = FrameCount++;
-				#endif
+#endif
 				return f;
 			}
 

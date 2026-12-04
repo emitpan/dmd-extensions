@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 #if !LIBDMD_CORE
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -81,15 +81,23 @@ namespace LibDmd.Frame
 		{
 			var targetDim = GetTargetDimensions(fixedDest, multiDest);
 			var mustResize = targetDim != Dimensions.Dynamic && Dimensions != targetDim;
-			if (!mustResize && !renderGraph.FlipHorizontally && !renderGraph.FlipVertically) {
+
+			int rotation = renderGraph.Rotation;
+
+			if (targetDim == Dimensions.Dynamic) {
+				targetDim = Dimensions;
+			}
+
+			if (rotation == 0 && !mustResize && !renderGraph.FlipHorizontally && !renderGraph.FlipVertically) {
 				return this;
 			}
-			return Transform(targetDim, renderGraph.Resize, renderGraph.FlipHorizontally, renderGraph.FlipVertically);
+			return Transform(targetDim, renderGraph.Resize, renderGraph.FlipHorizontally, renderGraph.FlipVertically, rotation);
 		}
 
-		private BmpFrame Transform(Dimensions dim, ResizeMode resize, bool flipHorizontally, bool flipVertically)
+		private BmpFrame Transform(Dimensions dim, ResizeMode resize, bool flipHorizontally, bool flipVertically, int rotation)
 		{
-			Bitmap = TransformationUtil.Transform(Bitmap, dim, resize, flipHorizontally, flipVertically);
+			Bitmap = TransformationUtil.Transform(Bitmap, dim, resize, flipHorizontally, flipVertically, rotation);
+			Dimensions = Bitmap.Dimensions();
 			return this;
 		}
 

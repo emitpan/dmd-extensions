@@ -61,6 +61,7 @@ namespace DmdExt.Play
 			// define renderers
 			var renderers = GetRenderers(_config, reportingTags);
 			if (source is ISource frameSource) {
+				int rotation = int.Parse(_config.VirtualDmd.Rotation);
 				// chain them up
 				graphs.Add(new RenderGraph(new UndisposedReferences()) {
 					Source = frameSource,
@@ -68,6 +69,7 @@ namespace DmdExt.Play
 					Resize = _config.Global.Resize,
 					FlipHorizontally = _config.Global.FlipHorizontally,
 					FlipVertically = _config.Global.FlipVertically,
+					Rotation = rotation,
 				});
 
 			} else {
