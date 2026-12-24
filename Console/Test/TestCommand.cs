@@ -56,7 +56,7 @@ namespace DmdExt.Test
 
 			} else {
 				ISource source;
-				// rgb24, gray2, gray4, coloredgray2, coloredgray4, coloredgray6
+				// rgb24, gray2, gray4, gray8, coloredgray2, coloredgray4, coloredgray6
 				switch (_testOptions.FrameFormat) {
 					case FrameFormat.Gray2:
 						source = new ImageSourceGray2(bmp);
@@ -64,6 +64,10 @@ namespace DmdExt.Test
 
 					case FrameFormat.Gray4:
 						source = new ImageSourceGray4(bmp);
+						break;
+
+					case FrameFormat.Gray8:
+						source = new ImageSourceGray8(bmp);
 						break;
 
 					case FrameFormat.ColoredGray2:

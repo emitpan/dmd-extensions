@@ -50,9 +50,10 @@ namespace LibDmd.Common
 			switch (bitLength) {
 				case 2: return ConvertToGray2(bmp, 0, 1, out _);
 				case 4: return ConvertToGray4(bmp);
+				case 8: return ConvertToGray8(bmp);
 				case 16: return ConvertToRgb565(bmp);
 				case 24: return ConvertToRgb24(bmp);
-				default: throw new ArgumentException("Bit length must be either 2, 4, 16 or 24.");
+				default: throw new ArgumentException("Bit length must be either 2, 4, 8, 16 or 24.");
 			}
 		}
 		
@@ -72,8 +73,9 @@ namespace LibDmd.Common
 				switch (bitLength) {
 					case 2: return ConvertFromGray2(dim, GetFrameDataFromPool(dim).With(frame), hue, saturation, luminosity);
 					case 4: return ConvertFromGray4(dim, GetFrameDataFromPool(dim).With(frame), hue, saturation, luminosity);
+					case 8: return ConvertFromGray8(dim, GetFrameDataFromPool(dim).With(frame), hue, saturation, luminosity);
 					case 24: return ConvertFromRgb24(dim, GetFrameDataFromPool(dim).With(frame));
-					default: throw new ArgumentException("Bit length must be either 2, 4 or 24.");
+					default: throw new ArgumentException("Bit length must be either 2, 4, 8 or 24.");
 				}
 			}
 		}
@@ -177,6 +179,37 @@ namespace LibDmd.Common
 						ColorUtil.RgbToHsl(bytes[2], bytes[1], bytes[0], out _, out _, out var luminosity);
 
 						frame[y * bmp.PixelWidth + x] = (byte)Math.Round(luminosity * 63d * lum);
+					}
+				}
+			});
+
+			return frame;
+		}
+
+		/// <summary>
+		/// Converts a bitmap to a 8-bit grayscale array.
+		/// </summary>
+		/// <param name="bmp">Source bitmap</param>
+		/// <param name="lum">Multiply luminosity</param>
+		/// <returns>Array with value for every pixel between 0 and 15</returns>
+		public static byte[] ConvertToGray8(BitmapSource bmp, double lum = 1)
+		{
+			byte[] frame = null;
+			Dispatch(bmp, () => {
+				frame = new byte[bmp.PixelWidth * bmp.PixelHeight];
+				var bytesPerPixel = (bmp.Format.BitsPerPixel + 7) / 8;
+				var bytes = new byte[bytesPerPixel];
+				var rect = new Int32Rect(0, 0, 1, 1);
+				for (var y = 0; y < bmp.PixelHeight; y++) {
+					rect.Y = y;
+					for (var x = 0; x < bmp.PixelWidth; x++) {
+						rect.X = x;
+						bmp.CopyPixels(rect, bytes, bytesPerPixel, 0);
+
+						// convert to HSL
+						ColorUtil.RgbToHsl(bytes[2], bytes[1], bytes[0], out _, out _, out var luminosity);
+
+						frame[y * bmp.PixelWidth + x] = (byte)Math.Round(luminosity * 255d * lum);
 					}
 				}
 			});
@@ -385,6 +418,42 @@ namespace LibDmd.Common
 
 					var pixelLum = frameData.Get(y * dim.Width + x);
 					var lum = luminosity * pixelLum / 63;
+					ColorUtil.HslToRgb(hue, saturation, lum, out var red, out var green, out var blue);
+
+					frameBuffer[index] = blue;
+					frameBuffer[index + 1] = green;
+					frameBuffer[index + 2] = red;
+					index += 4;
+				}
+			}
+			bmp.WritePixels(new Int32Rect(0, 0, dim.Width, dim.Height), frameBuffer, bmp.BackBufferStride, 0);
+			bmp.Unlock();
+			bmp.Freeze();
+			return bmp;
+		}
+
+		/// <summary>
+		/// Converts an 8-bit grayscale array to a bitmap.
+		/// </summary>
+		/// <param name="dim">Dimensions of the image</param>
+		/// <param name="frameData">6-bit grayscale array</param>
+		/// <param name="hue">Hue in which the bitmap will be created</param>
+		/// <param name="saturation">Saturation in which the bitmap will be created</param>
+		/// <param name="luminosity">Maximal luminosity in which the bitmap will be created</param>
+		/// <returns>Bitmap</returns>
+		private static BitmapSource ConvertFromGray8(Dimensions dim, FrameData frameData, double hue, double saturation, double luminosity)
+		{
+			var bmp = new WriteableBitmap(dim.Width, dim.Height, 96, 96, PixelFormats.Bgr32, null);
+			var bufferSize = (Math.Abs(bmp.BackBufferStride) * dim.Height + 2);
+			var frameBuffer = new byte[bufferSize];
+
+			var index = 0;
+			bmp.Lock();
+			for (var y = 0; y < dim.Height; y++) {
+				for (var x = 0; x < dim.Width; x++) {
+
+					var pixelLum = frameData.Get(y * dim.Width + x);
+					var lum = luminosity * pixelLum / 255;
 					ColorUtil.HslToRgb(hue, saturation, lum, out var red, out var green, out var blue);
 
 					frameBuffer[index] = blue;

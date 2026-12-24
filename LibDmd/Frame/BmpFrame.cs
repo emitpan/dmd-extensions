@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 #if !LIBDMD_CORE
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -76,6 +76,12 @@ namespace LibDmd.Frame
 		/// </summary>
 		/// <returns>Gray4 frame</returns>
 		public DmdFrame ConvertToGray4() => new DmdFrame(Dimensions, ImageUtil.ConvertToGray4(Bitmap), 4);
+
+		/// <summary>
+		/// Converts this bitmap frame to a gray8 frame.
+		/// </summary>
+		/// <returns>Gray8 frame</returns>
+		public DmdFrame ConvertToGray8() => new DmdFrame(Dimensions, ImageUtil.ConvertToGray8(Bitmap), 8);
 
 		public BmpFrame Transform(RenderGraph renderGraph, IFixedSizeDestination fixedDest, IMultiSizeDestination multiDest)
 		{

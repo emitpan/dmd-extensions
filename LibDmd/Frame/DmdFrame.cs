@@ -75,6 +75,7 @@ namespace LibDmd.Frame
 				switch (BitLength) {
 					case 2: return FrameFormat.Gray2;
 					case 4: return FrameFormat.Gray4;
+					case 8: return FrameFormat.Gray8;
 					case 16: return FrameFormat.Rgb565;
 					case 24: return FrameFormat.Rgb24;
 					default: throw new InvalidOperationException($"Invalid bit length {BitLength}");

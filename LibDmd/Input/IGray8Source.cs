@@ -17,6 +17,6 @@ namespace LibDmd.Input
 		/// </summary>
 		/// <param name="dedupe"></param>
 		/// <remarks>When disposed, frame production must stop.</remarks>
-		IObservable<DmdFrame> GetGray8Frames(bool dedupe);
+		IObservable<DmdFrame> GetGray8Frames(bool dedupe, bool skipIdentificationFrames);
 	}
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Reactive;
+using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using LibDmd.Frame;
 using NLog;
@@ -50,7 +51,9 @@ namespace LibDmd.Input.Passthrough
 			_framesGray8Deduped.OnNext(frame);
 		}
 
-		public IObservable<DmdFrame> GetGray8Frames(bool dedupe) => dedupe ? _framesGray8Deduped : _framesGray8Duped;
+		public IObservable<DmdFrame> GetGray8Frames(bool dedupe, bool skipIdentificationFrames) => dedupe
+		? (skipIdentificationFrames ? _framesGray8Deduped.Where(f => !f.IsIdentifyFrame) : _framesGray8Deduped)
+		: (skipIdentificationFrames ? _framesGray8Duped.Where(f => !f.IsIdentifyFrame) : _framesGray8Duped);
 
 		public void NextGameName(string gameName) => _gameName.OnNext(gameName);
 

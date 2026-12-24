@@ -36,7 +36,20 @@ namespace LibDmd.Input.FileSystem
 			_frames = new BehaviorSubject<DmdFrame>(_dmdFrame.Update(bmp.Dimensions(), ImageUtil.ConvertToGray4(bmp), 4));
 		}
 	}
-	
+	public class ImageSourceGray8 : ImageSource, IGray8Source
+	{
+		DmdFrame _dmdFrame = new DmdFrame();
+
+		public IObservable<DmdFrame> GetGray8Frames(bool dedupe, bool skipIdentificationFrames) => _frames;
+
+		private readonly BehaviorSubject<DmdFrame> _frames;
+
+		public ImageSourceGray8(BitmapSource bmp)
+		{
+			_frames = new BehaviorSubject<DmdFrame>(_dmdFrame.Update(bmp.Dimensions(), ImageUtil.ConvertToGray8(bmp), 8));
+		}
+	}
+
 	public class ImageSourceColoredGray2 : ImageSource, IColoredGray2Source
 	{
 		public IObservable<ColoredFrame> GetColoredGray2Frames() => _frames;

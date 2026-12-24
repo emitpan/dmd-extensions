@@ -1012,7 +1012,7 @@ namespace LibDmd
 						case FrameFormat.Gray4:
 							AssertCompatibility(source, sourceGray8, dest, destGray4, from, to);
 							Subscribe(
-								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames),
+								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames, !dest.NeedsIdentificationFrames),
 								frame => frame
 									.TransformHdScaling(destFixedSize, ScalerMode)
 									.ConvertToGray4()
@@ -1024,7 +1024,7 @@ namespace LibDmd
 						case FrameFormat.Gray2:
 							AssertCompatibility(source, sourceGray8, dest, destGray2, from, to);
 							Subscribe(
-								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames),
+								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames, !dest.NeedsIdentificationFrames),
 								frame => frame
 									.TransformHdScaling(destFixedSize, ScalerMode)
 									.ConvertToGray2()
@@ -1036,7 +1036,7 @@ namespace LibDmd
 						case FrameFormat.Gray8:
 							AssertCompatibility(source, sourceGray8, dest, destGray8, from, to);
 							Subscribe(
-								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames),
+								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames, !dest.NeedsIdentificationFrames),
 								frame => frame
 									.TransformHdScaling(destFixedSize, ScalerMode)
 									.TransformGray(this, destFixedSize, destMultiSize),
@@ -1047,7 +1047,7 @@ namespace LibDmd
 						case FrameFormat.ColoredGray6:
 							AssertCompatibility(source, sourceGray8, dest, destColoredGray6, from, to);
 							Subscribe(
-								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames),
+								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames, !dest.NeedsIdentificationFrames),
 								frame => frame
 									.TransformHdScaling(destFixedSize, ScalerMode)
 									.ConvertGray8ToColoredGray6(_gray6Palette ?? _gray6Colors)
@@ -1060,7 +1060,7 @@ namespace LibDmd
 						case FrameFormat.Rgb565:
 							AssertCompatibility(source, sourceGray8, dest, destRgb565, from, to);
 							Subscribe(
-								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames),
+								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames, !dest.NeedsIdentificationFrames),
 								frame => frame
 									.TransformHdScaling(destFixedSize, ScalerMode)
 									.ConvertGrayToRgb565(_gray8Palette ?? _gray8Colors)
@@ -1073,7 +1073,7 @@ namespace LibDmd
 						case FrameFormat.Rgb24:
 							AssertCompatibility(source, sourceGray8, dest, destRgb24, from, to);
 							Subscribe(
-								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames),
+								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames, !dest.NeedsIdentificationFrames),
 								frame => frame
 									.TransformHdScaling(destFixedSize, ScalerMode)
 									.ConvertGrayToRgb24(_gray8Palette ?? _gray8Colors)
@@ -1085,7 +1085,7 @@ namespace LibDmd
 						case FrameFormat.Bitmap:
 							AssertCompatibility(source, sourceGray8, dest, destBitmap, from, to);
 							Subscribe(
-								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames),
+								sourceGray8.GetGray8Frames(!dest.NeedsDuplicateFrames, !dest.NeedsIdentificationFrames),
 								frame => frame
 									.TransformHdScaling(destFixedSize, ScalerMode)
 									.ConvertGrayToBmp(_gray8Palette ?? _gray8Colors)
